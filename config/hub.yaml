@@ -1,0 +1,47 @@
+# 多 AI 协同 Hub（python -m companion.hub）。设计见 docs/multi-ai-hub.md。
+# 一个任务 = 一个 Discord 线程；每个 AI 一个独立 Bot，各自保存原生会话 ID。
+work_dir: D:/works
+data_dir: .hub-data
+operator_env: DISCORD_OPERATOR_IDS     # 允许使用的 Discord 用户 ID（逗号分隔），对应 cc-connect allow_from
+guild_env: DISCORD_GUILD_ID            # 可选：只响应这个服务器
+delete_thread_on_session_delete: true  # /delete 时同步删除机器人自己创建的线程
+thread_auto_archive_minutes: 1440
+progress_edit_interval: 2.0
+math:
+  enabled: true
+  node_env: CC_MATH_NODE               # 由 scripts/hub-start.ps1 设置
+  script_env: CC_MATH_SCRIPT
+agents:
+  codex:
+    adapter: codex
+    display_name: Codex
+    token_env: DISCORD_CODEX_BOT_TOKEN
+    mode: full-auto                    # suggest | full-auto | yolo，与 cc-connect 相同
+    timeout: 3600
+    # model: gpt-6.1-sol
+    # reasoning_effort: high
+    # command: C:/path/to/codex.exe   # 默认在 PATH 和 %LOCALAPPDATA%/OpenAI/Codex/bin 中查找
+  claude:
+    adapter: claudecode                # 官方 claude CLI，Pro/Max 订阅登录
+    display_name: Claude
+    token_env: DISCORD_CLAUDE_BOT_TOKEN
+    permission_mode: acceptEdits       # 无界面时需批准的工具（如 Bash）会被拒绝；要像 Codex full-auto 一样跑命令可改 bypassPermissions
+    # allowed_tools: ["Bash(git:*)", "Bash(npm test:*)"]   # 或者只放行部分命令
+    use_subscription: true             # 去掉 ANTHROPIC_API_KEY，按订阅额度计费
+    timeout: 3600
+  gemini:
+    adapter: antigravity               # Antigravity CLI（agy），Google AI Pro 订阅登录
+    display_name: Gemini
+    token_env: DISCORD_GEMINI_BOT_TOKEN
+    mode: accept-edits                 # accept-edits | auto | plan；无界面时需批准的工具会被软拒绝
+    skip_permissions: false            # true = --dangerously-skip-permissions
+    agy_input: stream                  # 若 stream-json 输入异常可改 arg（-p 传参）
+    timeout: 3600
+  deepseek:
+    adapter: deepseek                  # API 按量计费（DEEPSEEK_API_KEY），复用 config/models.yaml 的 web 模型
+    display_name: DeepSeek
+    token_env: DISCORD_DEEPSEEK_BOT_TOKEN
+    model_role: web
+    # search_web 走 OpenAI 搜索后端（CODING_API_KEY，另行按量计费）；不需要可删掉
+    tools: [get_web_capabilities, search_web, read_webpage, browse_webpage, extract_webpage]
+    timeout: 900
