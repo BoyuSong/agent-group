@@ -10,3 +10,9 @@ dist/
 !.env.example
 .spirit-workspace/
 .coding-workspace/
+.hub-data/
+secrets/
+.helper-attachments/
+tools/math-renderer/node_modules/
+tools/math-renderer/node.exe
+config/shared_memory.md
